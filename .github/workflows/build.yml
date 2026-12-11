@@ -27,6 +27,15 @@ jobs:
       - name: Install the Tauri CLI
         run: npm ci
 
+      - name: Get the Steinberg ASIO SDK
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri https://www.steinberg.net/asiosdk -OutFile "$env:RUNNER_TEMP\asiosdk.zip"
+          7z x "$env:RUNNER_TEMP\asiosdk.zip" -o"$env:RUNNER_TEMP\asiosdk" -y | Out-Null
+          $dir = (Get-ChildItem "$env:RUNNER_TEMP\asiosdk" -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'common') } | Select-Object -First 1).FullName
+          if (-not $dir) { throw "ASIO SDK layout not recognised" }
+          "CPAL_ASIO_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Test the audio engine
         run: cargo test -p daw-engine --release
 
