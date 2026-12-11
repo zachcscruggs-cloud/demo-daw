@@ -1,0 +1,49 @@
+name: Build Windows app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      LIBCLANG_PATH: C:\Program Files\LLVM\bin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install the Tauri CLI
+        run: npm ci
+
+      - name: Test the audio engine
+        run: cargo test -p daw-engine --release
+
+      - name: Build the installer (with ASIO support)
+        run: npx tauri build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-daw-installer
+          path: target/release/bundle/nsis/*.exe
+
+      - name: Publish a release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: Demo DAW 0.1.${{ github.run_number }}
+          make_latest: true
+          files: target/release/bundle/nsis/*.exe
+          body: Download the Setup .exe below and run it. Your ideas live in Documents\Demo DAW.

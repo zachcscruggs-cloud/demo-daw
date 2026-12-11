@@ -1,0 +1,11 @@
+[package]
+name = "daw-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Audio engine for Demo DAW: drums, synths, effects, clips, recording and offline mixdown"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hound = "3.5"
+symphonia = { version = "0.5", default-features = false, features = ["mp3", "wav", "flac", "ogg", "vorbis", "pcm", "aac", "isomp4", "adpcm"] }
