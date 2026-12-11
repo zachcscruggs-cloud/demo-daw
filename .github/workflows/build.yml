@@ -37,7 +37,10 @@ jobs:
           "CPAL_ASIO_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           # newer SDKs include "host/pc/asiolist.h" relative to the SDK root
           "CL=/I`"$dir`"" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          "BINDGEN_EXTRA_CLANG_ARGS=-I$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          # bindgen splits this like a shell, so use forward slashes; the runner's clang is older
+          # than the one Visual Studio's headers expect, which is fine for generating bindings
+          $fwd = $dir -replace '\\','/'
+          "BINDGEN_EXTRA_CLANG_ARGS=-I$fwd -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Test the audio engine
         run: cargo test -p daw-engine --release
