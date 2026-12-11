@@ -35,6 +35,9 @@ jobs:
           $dir = (Get-ChildItem "$env:RUNNER_TEMP\asiosdk" -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'common') } | Select-Object -First 1).FullName
           if (-not $dir) { throw "ASIO SDK layout not recognised" }
           "CPAL_ASIO_DIR=$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          # newer SDKs include "host/pc/asiolist.h" relative to the SDK root
+          "CL=/I`"$dir`"" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "BINDGEN_EXTRA_CLANG_ARGS=-I$dir" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Test the audio engine
         run: cargo test -p daw-engine --release
